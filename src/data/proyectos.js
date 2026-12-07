@@ -15,6 +15,16 @@ export const PROYECTOS = [
     fotos: 9,
   },
   {
+    slug: 'escenarios-juegos-bolivarianos-santa-marta',
+    titulo: 'Escenarios deportivos Juegos Bolivarianos Santa Marta',
+    categoria: 'Infraestructura',
+    ubicacion: 'Santa Marta, Magdalena',
+    estado: 'Ejecutado',
+    resumen: 'Participación en las obras del polideportivo donde se realizaron los Juegos Bolivarianos en Santa Marta.',
+    alcance: ['Coliseo mayor y coliseo menor', 'Pista de patinaje', 'Cancha de rugby', 'Cancha de tenis', 'Piscina olímpica'],
+    fotos: 9,
+  },
+  {
     slug: 'institucion-educativa-aracataca',
     titulo: 'Institución educativa en Aracataca',
     categoria: 'Edificaciones',
