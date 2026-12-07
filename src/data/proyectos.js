@@ -29,7 +29,7 @@ export const PROYECTOS = [
       { id: 'patinaje', nombre: 'Pista de patinaje', fotos: 2 },
       { id: 'rugby', nombre: 'Cancha de rugby', fotos: 5 },
       { id: 'tenis', nombre: 'Cancha de tenis', fotos: 1 },
-      { id: 'piscina', nombre: 'Piscina olímpica', fotos: 3 },
+      { id: 'piscina', nombre: 'Piscina olímpica', fotos: 2 },
     ],
     fotos: 0,
   },
