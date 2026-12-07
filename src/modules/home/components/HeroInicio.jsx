@@ -10,7 +10,7 @@ const MS_FONDO = 6000
 
 // Palabra amarilla que rota en el titular. Elegidas sin tilde: con el interlineado
 // tan cerrado del titular, una tilde en mayúscula quedaría recortada.
-const PALABRAS = ['infraestructura', 'edificaciones', 'aeropuertos', 'obras viales', 'arquitectura']
+const PALABRAS = ['estructuras', 'edificaciones', 'aeropuertos', 'obras viales', 'arquitectura']
 const MS_PALABRA = 2600
 
 /** Índice que avanza en bucle cada `ms`. Al fijarlo a mano (setI) el conteo se reinicia. */
@@ -75,7 +75,7 @@ export default function HeroInicio() {
               </span>
             ))}
           </span>
-          <span className="block hero-line" style={{ animationDelay: '150ms' }}>que perdura</span>
+          <span className="block hero-line" style={{ animationDelay: '150ms' }}>que perduran</span>
         </h1>
         <div className="mt-10 flex flex-col lg:flex-row lg:items-end gap-8 lg:justify-between">
           <p className="max-w-xl text-lg text-gray-300 leading-relaxed">
