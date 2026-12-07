@@ -18,20 +18,73 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Imagen que no cargó tras todos los reintentos: se oculta en vez de mostrar el ícono
+         de imagen rota (queda el fondo del contenedor). */
+      img[data-img-fallo] { visibility: hidden; }
+    </style>
     <script>
-      // Respaldo para navegadores que no muestran WebP (Safari de macOS 10.15 o anterior): si
-      // una imagen .webp falla, se cambia una sola vez por su copia .jpg (misma ruta, junto a
-      // cada .webp en public/). Va aquí y no en el JS de React porque las imágenes ya vienen en
-      // el HTML prerenderizado y pueden fallar antes de que cargue la aplicación. Se escucha en
-      // fase de captura porque el evento "error" de una imagen no burbujea.
-      document.addEventListener('error', function (e) {
-        var img = e.target
-        if (!img || img.tagName !== 'IMG' || img.getAttribute('data-respaldo-webp')) return
-        var src = img.getAttribute('src') || ''
-        if (!/\.webp(\?|#|$)/i.test(src)) return
-        img.setAttribute('data-respaldo-webp', '1')
-        img.src = src.replace(/\.webp(?=\?|#|$)/i, '.jpg')
-      }, true)
+      // Recuperación de imágenes que fallan al cargar (red inestable, una caché del navegador o
+      // del hosting con una respuesta vieja, o Safari de macOS 10.15 o anterior que no muestra
+      // WebP). En vez de dejar el ícono de imagen rota, se reintenta por pasos:
+      //   1. la misma imagen con ?r=<marca> (URL nueva: se salta cualquier caché),
+      //   2. si es .webp, su copia .jpg (está junto a cada .webp en public/),
+      //   3. y esa copia otra vez con ?r=<marca>, esperando un poco más cada vez.
+      // Si todo falla, la imagen se oculta, y se vuelve a intentar al recuperar la conexión.
+      // Va aquí y no en el JS de React porque las imágenes ya vienen en el HTML prerenderizado
+      // y pueden fallar antes de que cargue la aplicación. Se escucha en fase de captura porque
+      // el evento "error" de una imagen no burbujea.
+      (function () {
+        var WEBP = /\.webp(?=\?|#|$)/i
+        function sinCache(url) {
+          return url.replace(/([?&])r=\d+&?/, '$1').replace(/[?&]$/, '') +
+            (url.indexOf('?') === -1 ? '?' : '&') + 'r=' + Date.now()
+        }
+        function pasos(original) {
+          var lista = [{ url: original, espera: 300 }]
+          if (WEBP.test(original)) {
+            var jpg = original.replace(WEBP, '.jpg')
+            lista.push({ url: jpg, espera: 0, directa: true }, { url: jpg, espera: 1500 })
+          } else {
+            lista.push({ url: original, espera: 1500 })
+          }
+          return lista
+        }
+        function reintentar(img) {
+          var original = img.getAttribute('data-src-original')
+          var n = Number(img.getAttribute('data-intento') || 0)
+          var plan = pasos(original)
+          if (n >= plan.length) {
+            img.setAttribute('data-img-fallo', '1')
+            return
+          }
+          img.setAttribute('data-intento', String(n + 1))
+          var paso = plan[n]
+          setTimeout(function () {
+            img.src = paso.directa ? paso.url : sinCache(paso.url)
+          }, paso.espera)
+        }
+        document.addEventListener('error', function (e) {
+          var img = e.target
+          if (!img || img.tagName !== 'IMG') return
+          if (!img.getAttribute('data-src-original')) {
+            var src = img.getAttribute('src') || ''
+            if (!src || /^data:/i.test(src)) return
+            img.setAttribute('data-src-original', src)
+          }
+          reintentar(img)
+        }, true)
+        // Al volver la conexión, se reintentan las imágenes que se dieron por perdidas
+        window.addEventListener('online', function () {
+          var fallidas = document.querySelectorAll('img[data-img-fallo]')
+          for (var i = 0; i < fallidas.length; i++) {
+            var img = fallidas[i]
+            img.removeAttribute('data-img-fallo')
+            img.setAttribute('data-intento', '0')
+            reintentar(img)
+          }
+        })
+      })()
     </script>
     <!-- Sin JavaScript, el contenido con animación de entrada se muestra igual -->
     <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>

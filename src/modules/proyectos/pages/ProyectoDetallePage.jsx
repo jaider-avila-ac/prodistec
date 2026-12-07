@@ -15,6 +15,19 @@ function tituloSeo(p) {
   return p.titulo.includes(municipio) ? [p.titulo, ...resto].join(', ') : `${p.titulo}, ${p.ubicacion}`
 }
 
+/** Cuadrícula de fotos que se amplían al hacer clic. */
+function Galeria({ fotos, alt, onAbrir }) {
+  return (
+    <div className="mt-4 grid grid-cols-3 gap-4">
+      {fotos.map((img, i) => (
+        <button key={img} type="button" onClick={() => onAbrir(img)} className="group relative overflow-hidden" aria-label={`Ampliar imagen ${i + 1}`}>
+          <img src={img} alt={alt(i)} loading="lazy" className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-110" />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function ProyectoDetallePage() {
   const { slug } = useParams()
   const proyecto = getProyecto(slug)
@@ -52,20 +65,29 @@ export default function ProyectoDetallePage() {
         <div className="container-site grid lg:grid-cols-12 gap-12">
           <div className="lg:col-span-8">
             <img src={proyecto.imagen} alt={`${proyecto.titulo}, ${proyecto.ubicacion}: vista general de la obra`} className="w-full aspect-video object-cover" />
-            <div className="mt-4 grid grid-cols-3 gap-4">
-              {proyecto.galeria.map((img, i) => (
-                <button key={i} type="button" onClick={() => setVisor(img)} className="group relative overflow-hidden" aria-label={`Ampliar imagen ${i + 1}`}>
-                  <img src={img} alt={`${proyecto.titulo}, ${proyecto.ubicacion}: foto ${i + 1} de la obra`} loading="lazy" className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-110" />
-                </button>
-              ))}
-            </div>
+            {proyecto.galeria.length > 0 && (
+              <Galeria fotos={proyecto.galeria} alt={(i) => `${proyecto.titulo}, ${proyecto.ubicacion}: foto ${i + 1} de la obra`} onAbrir={setVisor} />
+            )}
 
             <h2 className="mt-12 text-4xl font-bold">Alcance de la obra</h2>
-            <ul className="mt-6 space-y-3">
-              {proyecto.alcance.map((a) => (
-                <li key={a} className="flex gap-3"><Check size={18} className="text-accent-dark shrink-0 mt-0.5" /> {a}</li>
-              ))}
-            </ul>
+            {proyecto.obras ? (
+              <div className="mt-6 space-y-10">
+                {proyecto.obras.map((o) => (
+                  <div key={o.id}>
+                    <h3 className="flex gap-3 text-xl font-bold"><Check size={20} className="text-accent-dark shrink-0 mt-1" /> {o.nombre}</h3>
+                    {o.galeria.length > 0 && (
+                      <Galeria fotos={o.galeria} alt={(i) => `${o.nombre}, ${proyecto.titulo}: foto ${i + 1}`} onAbrir={setVisor} />
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <ul className="mt-6 space-y-3">
+                {proyecto.alcance.map((a) => (
+                  <li key={a} className="flex gap-3"><Check size={18} className="text-accent-dark shrink-0 mt-0.5" /> {a}</li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <aside className="lg:col-span-4 lg:sticky lg:top-28 self-start">

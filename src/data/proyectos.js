@@ -21,8 +21,17 @@ export const PROYECTOS = [
     ubicacion: 'Santa Marta, Magdalena',
     estado: 'Ejecutado',
     resumen: 'Participación en las obras del polideportivo donde se realizaron los Juegos Bolivarianos en Santa Marta.',
-    alcance: ['Coliseo mayor y coliseo menor', 'Pista de patinaje', 'Cancha de rugby', 'Cancha de tenis', 'Piscina olímpica'],
-    fotos: 9,
+    // Alcance con las fotos de cada obra (public/img/proyectos/<slug>/<id>-1..N.webp).
+    // Las carpetas del cliente venían cruzadas (coliseo/patinaje intercambiadas, tenis con
+    // copias de rugby, una de tenis en piscina); las fotos se asignaron según lo que muestran.
+    obras: [
+      { id: 'coliseo', nombre: 'Coliseo mayor y coliseo menor', fotos: 6 },
+      { id: 'patinaje', nombre: 'Pista de patinaje', fotos: 2 },
+      { id: 'rugby', nombre: 'Cancha de rugby', fotos: 5 },
+      { id: 'tenis', nombre: 'Cancha de tenis', fotos: 1 },
+      { id: 'piscina', nombre: 'Piscina olímpica', fotos: 3 },
+    ],
+    fotos: 0,
   },
   {
     slug: 'institucion-educativa-aracataca',
@@ -67,7 +76,16 @@ export const PROYECTOS = [
 ]
 
 // Fotos en public/img/proyectos/<slug>/ (portada.webp + galeria-1..N.webp)
-PROYECTOS.forEach((p) => Object.assign(p, imagenesProyecto(p.slug, p.fotos)))
+// Las obras con fotos propias definen además el alcance (lista de nombres).
+PROYECTOS.forEach((p) => {
+  Object.assign(p, imagenesProyecto(p.slug, p.fotos))
+  if (p.obras) {
+    p.obras.forEach((o) => {
+      o.galeria = Array.from({ length: o.fotos }, (_, i) => `${p.imagen.replace(/portada\.webp$/, '')}${o.id}-${i + 1}.webp`)
+    })
+    p.alcance = p.obras.map((o) => o.nombre)
+  }
+})
 
 export const CATEGORIAS_PROYECTO = ['Todos', ...new Set(PROYECTOS.map((p) => p.categoria))]
 export const getProyecto = (slug) => PROYECTOS.find((p) => p.slug === slug)
